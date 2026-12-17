@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAGEN Elearning System</title>
+<meta name="description" content="Thư viện kiến thức chuyên môn các brand của SAGEN Group: tra cứu sản phẩm, thành phần, Q&A và tài liệu đào tạo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f6f1,#0f1512);--card:light-dark(#fff,#17201b);--ink:light-dark(#16201a,#e8ede9);--mute:light-dark(#5b6660,#9aa7a0);--line:light-dark(#e3e3da,#28332d);--g:#1f6b45;--g2:light-dark(#e4efe7,#1d3126);--blue:#1f4fa3;--red:#d4343c;--soft:light-dark(#fff7e0,#2e2714)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--g);color:#fff;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:0;top:0;bottom:0;width:18px;background:linear-gradient(90deg,var(--blue) 0 33%,#fff 33% 66%,var(--red) 66%)}
+.hero .wrap{padding-top:34px;padding-bottom:34px;padding-right:40px;display:grid;gap:22px}
+.brandmark{display:flex;align-items:center;gap:12px;font-weight:600;letter-spacing:.02em}
+.brandmark svg{width:40px;height:40px}
+.hero h1{font:700 clamp(32px,5vw,52px)/1.05 "Playfair Display",Georgia,serif;margin:0;max-width:24ch}
+.hero p{margin:0;max-width:60ch;color:#d8eadf}
+.search{display:flex;gap:10px;background:#fff;border-radius:14px;padding:6px 6px 6px 16px;align-items:center;max-width:760px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.search svg{flex:none;color:#1f6b45}
+.search input{flex:1;border:0;outline:0;background:transparent;color:#16201a;font-size:17px;padding:12px 0}
+.search button{border:0;border-radius:10px;background:#16201a;color:#fff;padding:0 16px;min-height:44px;cursor:pointer}
+.stats{display:flex;flex-wrap:wrap;gap:8px 26px;font-size:14px;color:#cfe5d7}
+.stats b{color:#fff;font-size:20px;margin-right:4px}
+.sync{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:13px;color:#cfe5d7}
+.sync button{background:transparent;border:1px solid #8fc0a3;color:#fff;border-radius:999px;padding:6px 14px;min-height:36px;cursor:pointer}
+.dot{width:9px;height:9px;border-radius:50%;background:#f2b705;display:inline-block}
+.dot.on{background:#7ee2a8}
+</style>
+<header class="hero">
+  <div class="wrap">
+    <div class="brandmark">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"><path d="M20 20c0-7 5-11 10-9s4 10-3 11"/><path d="M20 20c7 0 11 5 9 10s-10 4-11-3"/><path d="M20 20c0 7-5 11-10 9s-4-10 3-11"/><path d="M20 20c-7 0-11-5-9-10s10-4 11 3"/></g></svg>
+      <span>SAGEN GROUP · Elearning System</span>
+    </div>
+    <h1>Thư viện kiến thức chuyên môn các brand</h1>
+    <p>Tra cứu nhanh sản phẩm, thành phần, Q&amp;A và tài liệu đào tạo. Gõ tên sản phẩm, hoạt chất hoặc vấn đề khách hàng gặp phải.</p>
+    <label class="search" for="q">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Ví dụ: rụng tóc, Glutathion, hôi miệng, da bé…" autocomplete="off">
+      <button id="clear" type="button">Xoá</button>
+    </label>
+    <div class="stats" id="stats"></div>
+    <div class="sync"><span class="dot" id="dot"></span><span id="syncTxt">Đang tải dữ liệu…</span><button id="syncBtn" type="button">Làm mới</button></div>
+  </div>
+</header>
+
+<style>
+.filters{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.filters .wrap{padding-top:14px;padding-bottom:12px;display:grid;gap:10px}
+.row{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;align-items:center}
+.row .lbl{flex:none;font-size:13px;color:var(--mute);width:84px}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;min-height:38px;cursor:pointer;font-size:14px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}
+.selrow{display:flex;flex-wrap:wrap;gap:10px}
+.selrow select{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;min-height:42px;font-size:16px;flex:1 1 220px}
+@media(min-width:900px){.filters{position:sticky}}
+@media(max-width:899px){.filters{position:static}}
+</style>
+<nav class="filters" aria-label="Bộ lọc">
+  <div class="wrap">
+    <div class="row" id="grpRow"><span class="lbl">Nhóm</span></div>
+    <div class="row" id="brandRow"><span class="lbl">Brand</span></div>
+    <div class="selrow">
+      <select id="type" aria-label="Loại nội dung"><option value="">Mọi loại nội dung</option></select>
+      <select id="tag" aria-label="Vấn đề / Công dụng"><option value="">Mọi vấn đề / công dụng</option></select>
+    </div>
+  </div>
+</nav>
+
+<style>
+.brandband{padding:26px 0 6px}
+.brandband h2,.results h2{font:600 22px/1.2 "Be Vietnam Pro",sans-serif;margin:0 0 14px}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
+.bcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:8px;text-align:start;cursor:pointer}
+.bcard[aria-pressed=true]{border-color:var(--g);box-shadow:0 0 0 2px var(--g)}
+.bcard .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.bcard b{font-size:17px}
+.bcard .grp{font-size:12px;color:var(--g);background:var(--g2);border-radius:6px;padding:2px 8px;white-space:nowrap}
+.bcard p{margin:0;font-size:14px;color:var(--mute)}
+.bcard .n{font-size:13px;color:var(--mute)}
+.links{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px}
+.links a{color:var(--g);font-weight:600;text-decoration:none;border-bottom:1px solid currentColor}
+:root[data-theme=dark] .links a,:root[data-theme=dark] .bcard .grp{color:#7ec99c}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .links a,:root:not([data-theme=light]) .bcard .grp{color:#7ec99c}}
+</style>
+<section class="brandband wrap" aria-labelledby="bh">
+  <h2 id="bh">9 brand của SAGEN</h2>
+  <div class="bgrid" id="brands"></div>
+</section>
+
+<style>
+.results{padding:26px 0 40px}
+.rhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.rhead span{color:var(--mute);font-size:14px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:grid;gap:8px;align-content:start}
+.meta{display:flex;flex-wrap:wrap;gap:6px;font-size:12px}
+.meta span{border-radius:6px;padding:2px 8px;background:var(--g2)}
+.meta .t{background:#16201a;color:#fff}
+.meta .wip{background:var(--soft);color:light-dark(#7a5a00,#f2d27a)}
+.item h3{margin:0;font-size:17px;line-height:1.3}
+.item p{margin:0;font-size:15px}
+.ing{font-size:13px;color:var(--mute)}
+.ing b{color:var(--ink);font-weight:600}
+mark{background:#ffe58a;color:#16201a;border-radius:3px;padding:0 2px}
+.empty{padding:40px 20px;text-align:center;color:var(--mute);background:var(--card);border:1px dashed var(--line);border-radius:14px}
+footer{background:#16201a;color:#cfd8d2;font-size:14px}
+footer .wrap{padding-top:22px;padding-bottom:22px;display:grid;gap:6px}
+footer b{color:#fff}
+</style>
+<section class="results wrap" aria-labelledby="rh">
+  <div class="rhead"><h2 id="rh">Kết quả tra cứu</h2><span id="count"></span></div>
+  <div class="list" id="list"></div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span><b>SAGEN Group</b> · Hệ thống tài liệu chuyên môn các brand</span>
+    <span>Thông tin chi tiết, hình ảnh và video có trong trang tài liệu của từng mục.</span>
+  </div>
+</footer>
+
+<script>
+{
+const N='https://app.notion.com/p/';
+const A='4391c1bf3b0181c295b9f46611fe0249',BR='4391c1bf3b01812a9e26f0e55fd45968',PH='4391c1bf3b0181eeacadd4fe57815928',ET='4391c1bf3b01813786a9e88567c377ae',CV='4391c1bf3b0181c686f6d5a5ad7985cf',CB='4391c1bf3b018141908ffa652e2f53a7',JZ='4391c1bf3b0181278232d14706bff2a1',EM='4391c1bf3b0181f3af5eebb139e5aa9f',CL='4391c1bf3b01817a96cdf5e9ef85fb54';
+const D='https://drive.google.com/drive/folders/';
+const SP='Sản phẩm',TT='Thông tin thương hiệu',KT='Kiến thức chuyên môn',QA='Q&A',SS='So sánh',HD='Hướng dẫn sử dụng',WIP='Đang cập nhật',OK='Hoàn thiện';
+// [id,name,group,intro,page,web,docs,shop,status]
+let brands=[
+[A,'ARKO PHARMA','Health Supplements','Thương hiệu thực phẩm bổ sung thảo dược hàng đầu Pháp, tiên phong công nghệ nghiền lạnh Arkototum® (từ 1985) và chiết xuất ULTRAextract®.','2fe1c1bf3b018037bb8fe8c2bf789ff1','https://www.arkopharma.com/en-GB/products/hair-and-nails',D+'1miPBZ81z2bYSjYyR2vlt6UAgekg5mP1U',null,OK],
+[BR,'BREMEDIE / SANTÉ+','Health Supplements','Thực phẩm bổ sung hỗ trợ chống oxy hoá – sáng da, miễn dịch, sụn khớp và chăm sóc tóc.','3531c1bf3b018232a6ac81bc0a9f57ff',null,null,null,OK],
+[PH,'PHYTO','Personal Care','Thương hiệu chăm sóc tóc từ Paris (1967), kết hợp sức mạnh thực vật và khoa học; liệu trình IN & OUT trị rụng tóc.','3141c1bf3b01807e8a0afdb9573d0611',null,null,null,WIP],
+[ET,'ETIAXIL','Personal Care','Giải pháp đặc trị mồ hôi và mùi cơ thể với muối nhôm (Aluminum Chloride), thuộc tập đoàn Cooper – Pháp.','1ad1c1bf3b0180abaa0cd7b95dd0b2fa','https://www.etiaxil.fr/',D+'1KHNQflPmzTOmUNKhVOFLPrnGk90jvvS0','https://shopee.vn/etiaxil_officialstore',OK],
+[CV,'CAVAILLÈS','Personal Care','Dung dịch vệ sinh làm sạch dịu nhẹ kết hợp prebiotic Alpha-Glucan Oligosaccharide, hỗ trợ cân bằng hệ vi sinh vùng kín; 4 dòng Extra-Doux, Protecteur, Hydratant, Fraîcheur.','3141c1bf3b0180fab9fff1b72d5a90bd',null,null,null,OK],
+[CB,'CB12','Personal Care','Chăm sóc hơi thở chuyên biệt: zinc acetate + chlorhexidine diacetate trung hoà hợp chất gây mùi, thơm mát đến 12 giờ; được UFSBD khuyến nghị.','3141c1bf3b01801c97e0eae5391263f6',null,D+'1x_CQCpbbNaR64liOzK04Hvhpk2ev9skg','https://shopee.vn/cb12vietnam_store',OK],
+[JZ,'JONZAC','Dermocosmetics','Mỹ phẩm hữu cơ Pháp với nguồn nước khoáng nhiệt Jonzac độc quyền, phù hợp da nhạy cảm và da em bé.','1c41c1bf3b018031a38cf2143672b335','https://en.eauthermalejonzac.com/',D+'1xMOy0yE_o_IeKcYyuNeeDb6D7OGYlCZn',null,OK],
+[EM,'EMBRYOLISSE','Dermocosmetics','Dermo-cosmetics Pháp ra đời từ bệnh viện da liễu Saint-Louis (1950), công thức tối giản – nguồn gốc thiên nhiên; nổi tiếng với Lait-Crème Concentré.','1af1c1bf3b01805b8b23fa56281e7e85',null,D+'18I7GavUHWEh0ezuKD3Mcj1cpemqX9Wha',null,OK],
+[CL,'CHRISTIAN LÉNART','Dermocosmetics','Herboriste Pháp từ 1960, nổi bật với dòng Floral Waters (toner thảo dược) đựng trong chai thuỷ tinh xanh – tự nhiên, tối giản, dịu nhẹ.','3181c1bf3b01806ba674d048e45afbc3','https://www.christianlenart.com/en/aromatherapy-the-daily-essential-oils-benefits/',null,null,WIP]
+].map(b=>({id:b[0],name:b[1],group:b[2],intro:b[3],page:N+b[4],web:b[5],docs:b[6],shop:b[7],status:b[8]}));
+// [brand,name,type,tags,summary,ingredients,page,docs,video,status]
+let items=[
+[A,'Cys-Control Cranberry',SP,['Tiết niệu'],'Gói uống 100% nam việt quất Bắc Mỹ, cung cấp đúng 36mg PACs-A/ngày giúp ngăn E. coli bám dính thành bàng quang – hỗ trợ ngừa viêm bàng quang, nhiễm khuẩn tiết niệu tái phát. Dùng được cho trẻ từ 3 tuổi, mẹ bầu và cho con bú.','Nam việt quất (Cranberry) – Proanthocyanidins loại A (PACs-A) 36mg','2fe1c1bf3b0180239d8ff412a8f4e029'],
+[A,'Omega 3 (Arkogélules)',SP,['Tim mạch','Não bộ'],'Dầu cá dạng Triglyceride tự nhiên, 750mg Omega-3 (EPA 400mg + DHA 250mg) mỗi liều 4 viên – duy trì chức năng tim, não và thị lực. Thận trọng với người dùng thuốc chống đông.','Dầu cá 2.080mg, Omega-3 750mg, EPA 400mg, DHA 250mg','2fe1c1bf3b018042838be78f37434943'],
+[A,'Arkofluides Détoxifiant Hépatique – Hỗ trợ chức năng gan',SP,['Gan'],'Ống uống 100% thực vật hữu cơ (công nghệ ULTRAextract®) hỗ trợ gan chuyển hoá – trung hoà – đào thải độc chất và bảo vệ tế bào gan trước stress oxy hoá. Liệu trình 20 ngày, 1 ống trước bữa sáng. Không dùng cho mẹ bầu, cho con bú, dưới 18 tuổi.','Kế sữa 450mg, Hương thảo 450mg, Cúc hoa vàng 300mg, Kim tiền thảo (Desmodium) 300mg, nước chanh cô đặc','2fe1c1bf3b0180d2b05bd965fc568332'],
+[A,'Azinc Multi Vitamin',SP,['Miễn dịch','Tóc'],'Vitamin tổng hợp cho người trưởng thành làm việc căng thẳng, mệt mỏi: nhóm B cao vượt VNR, vitamin C + Zinc 150%, Biotin 300% tốt cho da – tóc – móng. 2 viên/ngày sau ăn, dùng được cho mẹ bầu và cho con bú.','Vitamin nhóm B, Vitamin C 120mg, Vitamin E, D3, Biotin, Zinc, Selenium, Sắt 8mg','2351c1bf3b0181b7aa58c015c56f9d22','https://drive.google.com/file/d/1PEeb7HlbJE0Qe2ZSAnbhsnmu02vBqXpe/view'],
+[A,'Phytosoya 17,5mg',SP,['Mãn kinh - Nội tiết'],'Isoflavones đậu nành chiết xuất độc quyền từ phần dưới lá mầm (giàu daidzein gấp 7–8 lần) cho phụ nữ trên 45 tuổi tiền mãn kinh/mãn kinh: bốc hoả, khó ngủ, căng thẳng, khô âm đạo. Không dùng khi mang thai, cho con bú, tiền sử ung thư vú.','Chiết xuất đậu nành 350mg – Soy isoflavones 35mg (daidzin 17mg)','3331c1bf3b0180ff91b1d50d21cd0614'],
+[A,'Phyto Soya Menopause 70mg',SP,['Mãn kinh - Nội tiết','Xương khớp'],'Công thức toàn diện hơn cho phụ nữ tiền mãn kinh: isoflavone đậu nành + lá xô thơm giảm bốc hoả, đổ mồ hôi đêm; thêm D3, K2, E, sắt, kẽm hỗ trợ xương và năng lượng. 2 viên/ngày, dùng liên tục ít nhất 4 tuần.','Chiết xuất đậu nành 250mg, Lá xô thơm 100mg, Vitamin D3, K2, E, Sắt, Kẽm','3331c1bf3b018090a2aee6082c16949c'],
+[A,'Arkofluides Ginkgo Bio',SP,['Não bộ'],'Dịch chiết lá bạch quả hữu cơ (1 ống 10ml/ngày) hỗ trợ tuần hoàn não, trí nhớ và sự tập trung cho người làm việc trí óc, người lớn tuổi. Không phải thuốc trị Alzheimer/thiếu máu não; thận trọng với người dùng thuốc chống đông.','Dịch chiết lá Ginkgo biloba BIO 9,9g (từ 1,8g lá) – flavonoids, terpene lactones','35d1c1bf3b01809fb474f85d12f86959'],
+[A,'Forcapil Fortifiant',SP,['Tóc'],'Viên uống giảm rụng, nuôi tóc chắc khoẻ bóng mượt và điều tiết bã nhờn – phù hợp tóc yếu do thiếu dinh dưỡng, rụng lan toả sau stress/sau sinh, tóc hư tổn do hoá chất. 2 viên/ngày, tối thiểu 3 tháng; dùng được cho mẹ bầu và cho con bú.','L-Cystine 300mg, L-Methionine 100mg, Biotin, Vitamin B5, B6, B9, D3, Kẽm','3961c1bf3b0180d5aa65cd1d96439a7b'],
+[A,'Arko Pharma – Q&A dòng sản phẩm & công nghệ ULTRAextract®, Arkototum®',TT,[],'Tổng quan các dòng sản phẩm chính của Arkopharma và giải thích 2 công nghệ độc quyền: chiết xuất siêu âm ULTRAextract® (100% nước, tăng hiệu suất 73%) và nghiền lạnh Arkototum® ở -196°C bảo toàn 100% hoạt chất.',null,'2fe1c1bf3b018037bb8fe8c2bf789ff1'],
+[BR,'Bremedie Glutathion',SP,['Chống oxy hoá - Sáng da','Da'],'Thực phẩm bổ sung Glutathion hỗ trợ chống oxy hoá và làm sáng da từ bên trong.','Glutathion','ddd1c1bf3b01831581f10197f6b0f4fc'],
+[BR,'Santé+ All In One Vitality',SP,['Miễn dịch'],'Thực phẩm bổ sung “tất cả trong một” của Santé+ hỗ trợ miễn dịch và năng lượng hằng ngày.',null,'4a91c1bf3b018287bd018115932829dc'],
+[BR,"Carti' Protect",SP,['Xương khớp'],'Thực phẩm bổ sung hỗ trợ sụn khớp. Tài liệu tham khảo kèm theo: glucosamine & chondroitin, sụn cá mập, đồng, mangan (NIH, MSKCC).',null,'ea71c1bf3b0183629fd601272a610dac'],
+[BR,'Nutri Hair Zinc',SP,['Tóc'],'Bổ sung kẽm, selen, đồng, biotin và chiết xuất thực vật hỗ trợ nang tóc – phù hợp tóc rụng lan toả, tóc yếu dễ gãy do ăn uống thiếu vi chất, căng thẳng. Không điều trị hói di truyền, rụng tóc từng mảng.','Kẽm 10mg, Selen 55mcg, Đồng 2mg, Biotin 100mcg, Nấm men bia 250mg, Symplocos racemosa 200mg, Tóc vệ nữ 150mg, Cỏ tháp bút 45mg','3af1c1bf3b018037ba74c9ba83d831dd'],
+[PH,'Phytophanere Ultra Serum Boosteur',SP,['Tóc'],'Serum bôi da đầu hỗ trợ tăng chiều dài tóc theo cơ chế kép: hỗ trợ pha tăng trưởng tại nang tóc + củng cố keratin giảm gãy. Phù hợp tóc mọc chậm, yếu, hay xử lý nhiệt/hoá chất; không thay thế minoxidil.','Nhân sâm, Hạt bí ngô, Hoa tulip, Milk thistle keratin-like, Hương thảo, Panthenol, Vitamin B6','4101c1bf3b0180628001eaeaf33a8757',null,null,WIP],
+[PH,'Phác đồ điều trị Phyto',HD,['Tóc'],'Phác đồ chăm sóc rụng tóc theo cách tiếp cận IN & OUT của PHYTO: viên uống bổ sung bên trong kết hợp điều trị tại chỗ trên da đầu.',null,'3291c1bf3b01807293e3cce030106d43',null,null,WIP],
+[ET,'Etiaxil – Tổng quan các SKU đặc trị',SP,['Mồ hôi - Khử mùi'],'Tổng quan nhanh các SKU đặc trị mồ hôi Etiaxil. Chọn theo loại da (thường / nhạy cảm / siêu nhạy cảm); dùng buổi tối trên da sạch khô, 2–3 lần/tuần.','Nhôm Clorua (Aluminum Chloride)','25f1c1bf3b0180c8b2e9dd0652cf7d50',D+'1KHNQflPmzTOmUNKhVOFLPrnGk90jvvS0'],
+[ET,'Cơ chế hoạt động của Nhôm Clorua trong kiểm soát mồ hôi',KT,['Mồ hôi - Khử mùi'],'Giải thích cơ chế muối nhôm tạo gel bít ống dẫn mồ hôi, giảm tiết mồ hôi và loại bỏ nguồn thức ăn cho vi khuẩn gây mùi.','Aluminum Chloride','25f1c1bf3b0180928e4bc24f323efaf8'],
+[ET,'Khác biệt bản chất giữa sản phẩm đặc trị Etiaxil',SS,['Mồ hôi - Khử mùi'],'So sánh đặc trị chống mồ hôi Etiaxil với lăn khử mùi thông thường: khử mùi ức chế vi khuẩn, còn chống mồ hôi giảm tiết mồ hôi từ gốc.',null,'3121c1bf3b0180369236cf888e70d324'],
+[ET,'Etiaxil – Video đào tạo & hướng dẫn sử dụng',HD,['Mồ hôi - Khử mùi'],'Bộ video: phân biệt 3 dòng đặc trị, cơ chế ngăn mồ hôi & mùi, dòng hàng ngày, dòng nam, sản phẩm hôi chân, phân biệt tăng tiết mồ hôi với mồ hôi thông thường, tập đoàn Cooper.',null,'1ad1c1bf3b0180abaa0cd7b95dd0b2fa',null,'https://youtu.be/7PWp1-Q3oMU'],
+[CV,"Cavaillès L'intime Extra-Doux – Siêu dịu cho da nhạy cảm",SP,['Vùng kín','Làm sạch - Tẩy trang'],'Dung dịch vệ sinh siêu dịu nhẹ dùng hằng ngày cho vùng da nhạy cảm: làm sạch không khô rát, duy trì pH và hệ vi sinh tự nhiên.','Lactic Acid, Prebiotic Alpha-Glucan Oligosaccharide, Dầu hạnh nhân, Glycerin, Hoa cúc Calendula','3421c1bf3b0180bb9e8bfe31477a44b5'],
+[CV,"Cavaillès L'intime Hydratant – Dưỡng ẩm chuyên sâu",SP,['Vùng kín','Dưỡng ẩm - Phục hồi'],'Dung dịch vệ sinh dưỡng ẩm chuyên sâu cho phụ nữ hay khô rát, căng khô sau rửa; hỗ trợ phục hồi hàng rào bảo vệ.','Sodium PCA, Glycerin, Dầu hạnh nhân, Glyceryl Oleate, Chiết xuất lá olive, Prebiotic','3421c1bf3b0180bb9e8bfe31477a44b5'],
+[CV,'Cavaillès Antibactérien (Protecteur) – Kháng khuẩn & kiểm soát mùi',SP,['Vùng kín','Mồ hôi - Khử mùi'],'Dung dịch vệ sinh hỗ trợ kiểm soát mùi và yếu tố vi sinh bề mặt nhưng vẫn giữ ẩm, lợi khuẩn – dùng sau kỳ kinh, vận động nhiều, mùa nóng ẩm. Dùng được cho trẻ từ 3 tuổi.','Chiết xuất lá cỏ xạ hương (Thymus Vulgaris – thymol, carvacrol), Prebiotic','3421c1bf3b0180bb9e8bfe31477a44b5'],
+[CV,"Cavaillès L'intime Fraîcheur – Mát dịu, thoáng sạch",SP,['Vùng kín','Mồ hôi - Khử mùi'],'Dung dịch vệ sinh mang cảm giác mát lành tức thì, khô thoáng suốt ngày – phù hợp ngày nóng ẩm, sau vận động.','Chiết xuất bạc hà, Menthyl Lactate, Prebiotic','3421c1bf3b0180bb9e8bfe31477a44b5'],
+[CV,'Cavaillès – Điểm đặc biệt của sản phẩm',KT,['Vùng kín'],'Nền công thức chung của 4 dòng Cavaillès: hệ làm sạch dịu (Decyl/Coco-Glucoside, Coco-Betaine, Sodium Lauroyl Glutamate) + prebiotic hỗ trợ Lactobacillus; lưu ý cách tuyên bố về khử mùi.',null,'3421c1bf3b0180c09750ed13dcdbc516'],
+[CV,'Cavaillès – Uy tín thương hiệu & an tâm tiêu dùng',TT,[],'Những điểm đặc biệt tạo sự uy tín của thương hiệu Cavaillès và giúp khách hàng an tâm khi sử dụng.',null,'3421c1bf3b01800580abc5da5ccd8c12'],
+[CB,'CB12 Mint – Nước súc miệng',SP,['Răng miệng'],'Nước súc miệng nền tảng không cồn, kiểm soát hơi thở có mùi từ nguyên nhân (trung hoà hợp chất lưu huỳnh VSC), thơm mát đến 12 giờ; có fluoride bảo vệ men răng.','Zinc Acetate, Chlorhexidine Diacetate, Sodium Fluoride 0,05%, Arginine','3501c1bf3b0180a59b3fca043bdef1e5'],
+[CB,'CB12 White – Nước súc miệng làm trắng',SP,['Răng miệng'],'Vừa kiểm soát hơi thở có mùi 12 giờ, vừa hỗ trợ cải thiện độ trắng răng nhờ PVP hạn chế mảng bám màu – phù hợp người hay uống cà phê, trà.','Zinc Acetate, Chlorhexidine Diacetate, Sodium Fluoride, PVP','3501c1bf3b0180a59b3fca043bdef1e5'],
+[CB,'CB12 Sensitive – Cho răng nhạy cảm',SP,['Răng miệng'],'Nước súc miệng cho người răng ê buốt/nhạy cảm nhưng vẫn cần kiểm soát hơi thở 12 giờ; Arginine hỗ trợ giảm nhạy cảm răng.','Zinc Acetate, Chlorhexidine Diacetate, Sodium Fluoride, Arginine','3501c1bf3b0180a59b3fca043bdef1e5'],
+[CB,'CB12 Mild Mint (Menthe Douce)',SP,['Răng miệng'],'Cùng hiệu quả kiểm soát hơi thở 12 giờ nhưng vị bạc hà dịu hơn – cho người không thích cảm giác bạc hà mạnh.','Zinc Acetate Dihydrate, Chlorhexidine Diacetate, Sodium Fluoride','3501c1bf3b0180a59b3fca043bdef1e5'],
+[CB,'CB12 Spray – Xịt thơm miệng',SP,['Răng miệng'],'Xịt không cồn bỏ túi làm thơm hơi thở tức thì trước họp, gặp khách, sau ăn/cà phê. Bổ trợ cho nước súc miệng, không thay thế routine hằng ngày.','Zinc Acetate, Chlorhexidine Diacetate','3501c1bf3b0180a59b3fca043bdef1e5'],
+[CB,'Về sản phẩm CB12',SP,['Răng miệng'],'Thông tin tổng quan về sản phẩm CB12: xử lý hôi miệng từ nguyên nhân thay vì che mùi, công thức không cồn, được UFSBD khuyến nghị.',null,'3231c1bf3b01800cab0be8c3bdba0010'],
+[CB,'CB12 – So sánh với các sản phẩm khác trên thị trường',SS,['Răng miệng'],'So sánh CB12 với các nước súc miệng/sản phẩm hơi thở khác trên thị trường để tư vấn lựa chọn.',null,'3231c1bf3b018027aad6fd37e543f0e1'],
+[CB,'CB12 – Q&A sản phẩm',QA,['Răng miệng'],'Các câu hỏi thường gặp của khách hàng về sản phẩm CB12 và cách trả lời.',null,'3501c1bf3b0180a39c4cdab709995811'],
+[CB,'CB12 – Thông tin thương hiệu',TT,[],'Thông tin thương hiệu CB12 và cơ sở khoa học của dòng chăm sóc hơi thở chuyên biệt.',null,'3501c1bf3b018024ba91f8fd889d5346'],
+[CB,'CB12 – Câu hỏi về cơ chế và vấn đề răng miệng',KT,['Răng miệng'],'Giải đáp chuyên môn về cơ chế gây hôi miệng (hợp chất lưu huỳnh bay hơi VSC) và các vấn đề răng miệng liên quan.',null,'3db1c1bf3b018010b480ce84b5a23188'],
+[JZ,'Jonzac Gentle Dermo Cleansing Gel – Sữa tắm gội hữu cơ cho bé 500ml',SP,['Em bé','Làm sạch - Tẩy trang'],'Làm sạch dịu nhẹ tóc và da bé từ sơ sinh, không xà phòng – không sulfate; bảo vệ màng hydrolipid, giảm khô da sau tắm.','10% nước khoáng Jonzac, L-PCA, Nước hoa cúc hữu cơ, Glycerin, Vitamin E','3421c1bf3b0180839a06fad7ffb69fee'],
+[JZ,'Jonzac Gentle Oleo-Calcareous Liniment – Làm sạch vùng mặc tã 500ml',SP,['Em bé','Làm sạch - Tẩy trang'],'Dung dịch dầu – nước vôi làm sạch vùng mặc tã không cần rửa lại, để lại lớp màng bảo vệ giúp hạn chế hăm đỏ do tã.','10% nước khoáng Jonzac, L-PCA, Dầu olive hữu cơ, Nước vôi (calcium hydroxide), Dầu hướng dương','3421c1bf3b0180839a06fad7ffb69fee'],
+[JZ,'Jonzac Gentle Micellar Water – Nước làm sạch cho bé 500ml',SP,['Em bé','Làm sạch - Tẩy trang'],'Nước micellar làm sạch nhanh mặt, tay, cơ thể bé không cần rửa lại, vẫn giữ ẩm – tiện khi ra ngoài.','20% nước khoáng Jonzac, L-PCA, Glycerin thực vật, Nước hoa cúc hữu cơ','3421c1bf3b0180839a06fad7ffb69fee'],
+[JZ,'Jonzac Nutri-Gentle Cold Cream – Kem dưỡng bảo vệ cho bé 100ml',SP,['Em bé','Dưỡng ẩm - Phục hồi'],'Kem kiểu cold cream cấp ẩm, nuôi dưỡng và bảo vệ da bé khô đến rất khô trước thời tiết, gió lạnh.','20% nước khoáng Jonzac, L-PCA, Dầu dưỡng thực vật','3421c1bf3b0180839a06fad7ffb69fee'],
+[JZ,'Jonzac +CICA Soothing Repairing Cream 40ml',SP,['Em bé','Dưỡng ẩm - Phục hồi','Da'],'Kem làm dịu – phục hồi – bảo vệ da yếu, kích ứng nhẹ, trầy xước nông cho cả gia đình từ sơ sinh. Không hương liệu, cồn, silicone, dầu khoáng.','30% nước khoáng Jonzac, Rau má hữu cơ, Zinc PCA, Ceramide sinh học, Bơ hạt mỡ, Lô hội','3421c1bf3b0180839a06fad7ffb69fee'],
+[JZ,'Jonzac Dermo-Repair Cream – Kem phục hồi cho da bé 40ml',SP,['Em bé','Dưỡng ẩm - Phục hồi'],'Làm dịu da bé đỏ, khô, kích ứng nhẹ tạm thời; hỗ trợ giữ ẩm và phục hồi hàng rào bảo vệ cho mặt và cơ thể.','30% nước khoáng Jonzac, L-PCA, Hoa cúc, Hoa cẩm quỳ, Dầu hướng dương, Kẽm, Hyaluronic acid','3421c1bf3b0180839a06fad7ffb69fee'],
+[JZ,'Jonzac CICA – Kem phục hồi da rau má hữu cơ + Khoáng (100ml)',SP,['Dưỡng ẩm - Phục hồi','Da'],'Kem phục hồi da chiết xuất rau má hữu cơ kết hợp nước khoáng nhiệt Jonzac, dành cho da yếu, kích ứng.','Rau má hữu cơ (Centella asiatica), Nước khoáng Jonzac','1c41c1bf3b018018a56cd1e09e554b3a'],
+[JZ,'Jonzac Xịt Khoáng Nước Khoáng Nhiệt – 50ml',SP,['Da','Dưỡng ẩm - Phục hồi'],'Xịt nước khoáng nhiệt Jonzac nguyên chất (độ sâu 1.850m, isotonic) làm dịu, cấp ẩm cho da khô và nhạy cảm.','Nước khoáng nhiệt Jonzac','1c41c1bf3b0180ba9fc9e1f649089749'],
+[JZ,'Jonzac Thermal Spring Water – Nguồn nước khoáng độc quyền',TT,[],'Nguồn nước khoáng nhiệt độc quyền của Jonzac: độ sâu 1.850m, tinh khiết, giàu khoáng, đẳng trương với tế bào da.',null,'1c41c1bf3b018072b4fbd9f15596be8a'],
+[JZ,'Mỹ phẩm Hữu Cơ là gì?',KT,['Da'],'Giải thích khái niệm mỹ phẩm hữu cơ và tiêu chuẩn hữu cơ áp dụng cho sản phẩm Jonzac.',null,'1c41c1bf3b018070a59df7206e8db3f6'],
+[JZ,'Hiểu hơn về da bé',KT,['Em bé','Da'],'Đặc điểm sinh lý của da em bé và nguyên tắc chăm sóc da bé đúng cách.',null,'1c41c1bf3b018053b639c9fd1f8860bd'],
+[JZ,'Jonzac – Lịch sử thương hiệu',TT,[],'Lịch sử hình thành và phát triển thương hiệu Eau Thermale Jonzac.',null,'3421c1bf3b0180b59745e3d55874d5f6'],
+[EM,'Embryolisse Lait-Crème Concentré – Sữa dưỡng ẩm đa năng 6in1',SP,['Dưỡng ẩm - Phục hồi','Da'],'Sản phẩm biểu tượng ra đời năm 1950 tại bệnh viện Saint-Louis: sữa dưỡng ẩm đa năng 6in1, công thức tối giản, dung nạp tốt – “bí quyết hậu trường” của makeup artist.',null,'1b21c1bf3b0180658a0ed46c70e4c406'],
+[EM,'Embryolisse Micellaire Lotion – Nước tẩy trang cây phỉ',SP,['Làm sạch - Tẩy trang'],'Nước tẩy trang micellar dịu nhẹ, kháng khuẩn với chiết xuất cây phỉ.','Chiết xuất cây phỉ (Witch Hazel)','1b21c1bf3b0180d2b007d0dc66e40c1b'],
+[EM,'Embryolisse Lait-Crème Moussant – Sữa rửa mặt chống oxy hoá',SP,['Làm sạch - Tẩy trang','Chống oxy hoá - Sáng da'],'Sữa rửa mặt tạo bọt dịu nhẹ, làm sạch đồng thời bảo vệ da và chống oxy hoá.',null,'1b21c1bf3b0180b48027ce82260787aa'],
+[EM,'Embryolisse Hydra-Serum – Tinh chất cấp ẩm đa tầng Double HA',SP,['Dưỡng ẩm - Phục hồi'],'Serum cấp ẩm đa tầng với 2 loại Hyaluronic Acid.','Double Hyaluronic Acid','3121c1bf3b018064bb46f48b37785b8a'],
+[EM,'Embryolisse Rosamélis – Toner đa năng 4 loại nước hoa hữu cơ',SP,['Da','Dưỡng ẩm - Phục hồi'],'Toner đa năng từ 4 loại nước hoa hữu cơ của Pháp, cân bằng và làm dịu da.',null,'1b21c1bf3b0180f3bf52c3c01747f64a'],
+[EM,'Embryolisse Kem chống nắng hữu cơ cho da khô & da rám nắng',SP,['Chống nắng'],'Kem chống nắng hữu cơ dành cho da khô và da rám nắng.',null,'1b21c1bf3b0180bb9451ca867ba3c147',null,null,WIP],
+[EM,'Embryolisse Retinol-like',SP,['Da'],'Sản phẩm chăm sóc da với hoạt chất tác động tương tự retinol (retinol-like).',null,'2431c1bf3b0180bfa700d3622b5bbae3'],
+[EM,'Embryolisse Filaderm – Phục hồi & nuôi dưỡng da khô đến rất khô',SP,['Dưỡng ẩm - Phục hồi'],'Kem phục hồi và nuôi dưỡng chuyên sâu cho da khô đến rất khô.',null,'1b21c1bf3b0180ef9fded918a4cdb7d8'],
+[EM,'Embryolisse – Các câu hỏi mở rộng',QA,['Da'],'Các câu hỏi mở rộng thường gặp khi tư vấn sản phẩm Embryolisse.',null,'2f71c1bf3b0180e28300c050d0d14711'],
+[EM,'Thông tin chuyên môn liên quan đến da',KT,['Da'],'Kiến thức nền về cấu trúc và sinh lý da phục vụ tư vấn sản phẩm Embryolisse.',null,'1b21c1bf3b01806f86fdc3ee3b0a373c'],
+[EM,'Lait-Crème Concentré – Cơ sở khoa học trong dưỡng ẩm và phục hồi',KT,['Dưỡng ẩm - Phục hồi'],'Cơ sở khoa học giải thích hiệu quả dưỡng ẩm và phục hồi da của Lait-Crème Concentré.',null,'3bc1c1bf3b0180b7b063dd10139a88ec'],
+[EM,'Hệ dưỡng ẩm của Lait-Crème Concentré',KT,['Dưỡng ẩm - Phục hồi'],'Phân tích hệ thành phần dưỡng ẩm trong công thức Lait-Crème Concentré.',null,'3e21c1bf3b0180b991cacdf47e8fb5af'],
+[CL,'Christian Lénart Toner Hoa Hồng & Tầm Xuân',SP,['Da'],'Làm dịu, hạ nhiệt tức thì, kháng khuẩn nhẹ ngừa mụn và chống oxy hoá nhẹ. Mọi loại da, đặc biệt da hỗn hợp thiên dầu, da mất nước; dùng sau rửa mặt hoặc sau đi nắng.','Rosa Centifolia Flower Water, Rosa Canina Fruit Extract, Hexamidine Diisethionate','3571c1bf3b01808abeecdfe983e2a1db'],
+[CL,'Christian Lénart Toner Hoa Tiaré cấp ẩm',SP,['Da','Dưỡng ẩm - Phục hồi'],'Cấp ẩm và giữ nước nhờ Propanediol, kháng khuẩn – làm dịu mụn sưng đỏ. Phù hợp da dầu thiếu nước, da hỗn hợp.','Gardenia Taitensis Flower Extract, Propanediol, Hexamidine Diisethionate','3571c1bf3b01808abeecdfe983e2a1db'],
+[CL,'Christian Lénart Toner Cây Phỉ – Kiểm soát dầu & ngừa mụn',SP,['Da'],'Se khít lỗ chân lông, kiểm soát bã nhờn, kháng khuẩn C. acnes không gây kích ứng. Lý tưởng cho da dầu, lỗ chân lông to, da dễ mụn.','Hamamelis Virginiana Flower Water, Hexamidine Diisethionate','3571c1bf3b01808abeecdfe983e2a1db'],
+[CL,'Christian Lénart Toner Hương Thảo – Thanh lọc da',SP,['Da','Chống oxy hoá - Sáng da'],'Thanh lọc, điều tiết dầu, chống oxy hoá và sát khuẩn ngừa mụn. Phù hợp da hỗn hợp, da dầu xỉn màu, thiếu sức sống.','Rosmarinus Officinalis Leaf Water, Hexamidine Diisethionate','3571c1bf3b01808abeecdfe983e2a1db'],
+[CL,'Christian Lénart Toner Hoa Nhài & Hoa Cam (Sensory Toner)',SP,['Da'],'Nhóm toner hương liệu pháp: làm mát, cấp nước tức thì cho lớp sừng, kháng khuẩn nhẹ. Phù hợp da dầu, mụn nhẹ; không dùng cho da đang tổn thương hoặc rất nhạy cảm.','Nước hoa nhài / Nước hoa cam, Hexamidine Diisethionate','3571c1bf3b01808abeecdfe983e2a1db'],
+[CL,'Christian Lénart – Giới thiệu thương hiệu Herboriste',TT,[],'Di sản Herboriste Pháp từ 1960, dòng Floral Waters từ cây cỏ, hoa, trái cây trong chai thuỷ tinh xanh; tinh thần tự nhiên – tối giản – dịu nhẹ. Kèm lưu ý quy tắc “sandwich ẩm” khi dùng toner.',null,'3181c1bf3b01806ba674d048e45afbc3',null,null,WIP]
+].map((r,i)=>({brand:r[0],name:r[1],type:r[2],tags:r[3],summary:r[4],ing:r[5],page:N+r[6],docs:r[7]||null,video:r[8]||null,status:r[9]||OK,order:i}));
+
+const GROUPS=['Health Supplements','Personal Care','Dermocosmetics'];
+const TYPES=[SP,KT,QA,SS,HD,TT];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fold=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+const safe=u=>typeof u==='string'&&u.startsWith('https://')?u:null;
+const st={q:'',group:'',brand:'',type:'',tag:''};
+try{Object.assign(st,JSON.parse(localStorage.getItem('sagen-kb')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('sagen-kb',JSON.stringify(st))}catch(e){}};
+const bById=()=>Object.fromEntries(brands.map(b=>[b.id,b]));
+
+function hl(text,q){
+  const t=esc(text);if(!q)return t;
+  const words=fold(q).split(/\s+/).filter(w=>w.length>1);if(!words.length)return t;
+  const src=String(text??''),f=fold(src);let marks=[];
+  for(const w of words){let i=f.indexOf(w);while(i>-1){marks.push([i,i+w.length]);i=f.indexOf(w,i+w.length)}}
+  if(!marks.length)return t;
+  marks.sort((a,b)=>a[0]-b[0]);let out='',p=0;
+  for(const [a,b] of marks){if(a<p)continue;out+=esc(src.slice(p,a))+'<mark>'+esc(src.slice(a,b))+'</mark>';p=b}
+  return out+esc(src.slice(p));
+}
+
+function renderFilters(){
+  const bm=bById();
+  $('grpRow').innerHTML='<span class="lbl">Nhóm</span>'+['',...GROUPS].map(g=>`<button class="chip" data-g="${esc(g)}" aria-pressed="${st.group===g}">${g?esc(g):'Tất cả'}</button>`).join('');
+  const bl=brands.filter(b=>!st.group||b.group===st.group);
+  $('brandRow').innerHTML='<span class="lbl">Brand</span>'+[{id:'',name:'Tất cả brand'},...bl].map(b=>`<button class="chip" data-b="${esc(b.id)}" aria-pressed="${st.brand===b.id}">${esc(b.name)}</button>`).join('');
+  const tags=[...new Set(items.flatMap(i=>i.tags))].sort((a,b)=>a.localeCompare(b,'vi'));
+  const types=[...new Set([...TYPES,...items.map(i=>i.type).filter(Boolean)])];
+  $('type').innerHTML='<option value="">Mọi loại nội dung</option>'+types.map(t=>`<option ${st.type===t?'selected':''}>${esc(t)}</option>`).join('');
+  $('tag').innerHTML='<option value="">Mọi vấn đề / công dụng</option>'+tags.map(t=>`<option ${st.tag===t?'selected':''}>${esc(t)}</option>`).join('');
+  $('type').value=st.type;$('tag').value=st.tag;
+}
+
+function renderBrands(){
+  const cnt={};items.forEach(i=>cnt[i.brand]=(cnt[i.brand]||0)+1);
+  const bl=brands.filter(b=>!st.group||b.group===st.group);
+  $('bh').textContent=(st.group?bl.length+' brand nhóm '+st.group:brands.length+' brand của SAGEN');
+  $('brands').innerHTML=bl.map(b=>{
+    const L=[[b.page,'Trang Notion'],[b.docs,'Tài liệu Drive'],[b.web,'Website hãng'],[b.shop,'Sàn TMĐT']].filter(x=>safe(x[0]));
+    return `<div class="bcard" role="button" tabindex="0" data-b="${esc(b.id)}" aria-pressed="${st.brand===b.id}">
+      <div class="top"><b>${esc(b.name)}</b><span class="grp">${esc(b.group)}</span></div>
+      <p>${esc(b.intro)}</p>
+      <span class="n">${cnt[b.id]||0} mục kiến thức${b.status==='Đang cập nhật'?' · đang cập nhật':''}</span>
+      <div class="links">${L.map(x=>`<a href="${esc(x[0])}" target="_blank" rel="noopener">${x[1]}</a>`).join('')}</div>
+    </div>`}).join('');
+}
+
+function renderList(){
+  const bm=bById(),q=st.q.trim(),words=fold(q).split(/\s+/).filter(Boolean);
+  const res=items.filter(i=>{
+    const b=bm[i.brand];
+    if(st.group&&(!b||b.group!==st.group))return false;
+    if(st.brand&&i.brand!==st.brand)return false;
+    if(st.type&&i.type!==st.type)return false;
+    if(st.tag&&!i.tags.includes(st.tag))return false;
+    if(!words.length)return true;
+    const hay=fold([i.name,i.summary,i.ing,i.type,i.tags.join(' '),b?.name].join(' '));
+    return words.every(w=>hay.includes(w));
+  });
+  if(q)res.sort((a,b)=>(fold(b.name).includes(fold(q))?1:0)-(fold(a.name).includes(fold(q))?1:0));
+  $('count').textContent=res.length+' / '+items.length+' mục';
+  $('list').innerHTML=res.length?res.map(i=>{
+    const b=bm[i.brand];
+    const L=[[i.page,'Xem chi tiết trên Notion'],[i.docs,'Tài liệu'],[i.video,'Video']].filter(x=>safe(x[0]));
+    return `<article class="item">
+      <div class="meta"><span class="t">${esc(i.type||'')}</span><span>${esc(b?b.name:'')}</span>${i.tags.map(t=>`<span>${esc(t)}</span>`).join('')}${i.status!=='Hoàn thiện'?`<span class="wip">${esc(i.status)}</span>`:''}</div>
+      <h3>${hl(i.name,q)}</h3>
+      <p>${hl(i.summary,q)}</p>
+      ${i.ing?`<div class="ing"><b>Thành phần chính:</b> ${hl(i.ing,q)}</div>`:''}
+      <div class="links">${L.map(x=>`<a href="${esc(x[0])}" target="_blank" rel="noopener">${x[1]}</a>`).join('')}</div>
+    </article>`}).join(''):`<div class="empty">Không tìm thấy mục phù hợp. Thử từ khoá khác hoặc bỏ bớt bộ lọc.</div>`;
+}
+
+function renderStats(){
+  const p=items.filter(i=>i.type==='Sản phẩm').length;
+  $('stats').innerHTML=`<span><b>${brands.length}</b>brand</span><span><b>${p}</b>sản phẩm</span><span><b>${items.length-p}</b>bài kiến thức, Q&amp;A</span>`;
+}
+function all(){renderFilters();renderBrands();renderList();renderStats();save()}
+
+$('q').value=st.q;
+$('q').addEventListener('input',e=>{st.q=e.target.value;renderList();save()});
+$('clear').addEventListener('click',()=>{Object.assign(st,{q:'',group:'',brand:'',type:'',tag:''});$('q').value='';all();$('q').focus()});
+$('grpRow').addEventListener('click',e=>{const c=e.target.closest('[data-g]');if(!c)return;st.group=c.dataset.g;const b=bById()[st.brand];if(b&&st.group&&b.group!==st.group)st.brand='';all()});
+$('brandRow').addEventListener('click',e=>{const c=e.target.closest('[data-b]');if(!c)return;st.brand=c.dataset.b;all()});
+const pickBrand=e=>{if(e.target.closest('a'))return;const c=e.target.closest('.bcard');if(!c)return;st.brand=st.brand===c.dataset.b?'':c.dataset.b;all();$('rh').scrollIntoView({behavior:'smooth',block:'start'})};
+$('brands').addEventListener('click',pickBrand);
+$('brands').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pickBrand(e)}});
+$('type').addEventListener('change',e=>{st.type=e.target.value;renderList();save()});
+$('tag').addEventListener('change',e=>{st.tag=e.target.value;renderList();save()});
+all();
+
+// ---- Live data from Notion via /api/data (Vercel function) ----
+const safeArr=a=>Array.isArray(a)?a:[];
+async function sync(){
+  const txt=$('syncTxt'),dot=$('dot'),btn=$('syncBtn');
+  btn.disabled=true;txt.textContent='Đang tải dữ liệu mới nhất…';
+  try{
+    const r=await fetch('/api/data',{headers:{accept:'application/json'}});
+    if(!r.ok)throw new Error('http '+r.status);
+    const d=await r.json();
+    if(!Array.isArray(d.brands)||!Array.isArray(d.items)||!d.brands.length)throw new Error('empty');
+    brands=d.brands.map(b=>({id:String(b.id||''),name:String(b.name||''),group:String(b.group||''),intro:String(b.intro||''),page:safe(b.page),web:safe(b.web),docs:safe(b.docs),shop:safe(b.shop),status:String(b.status||'')}));
+    items=d.items.map(i=>({brand:String(i.brand||''),name:String(i.name||''),type:String(i.type||''),tags:safeArr(i.tags).map(String),summary:String(i.summary||''),ing:String(i.ing||''),page:safe(i.page),docs:safe(i.docs),video:safe(i.video),status:String(i.status||'Hoàn thiện')}));
+    all();
+    dot.classList.add('on');
+    const t=d.updatedAt?new Date(d.updatedAt):new Date();
+    txt.textContent='Dữ liệu cập nhật lúc '+t.toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'});
+  }catch(e){
+    txt.textContent='Không tải được dữ liệu mới – đang hiển thị bản lưu ngày 17/12/2026.';
+  }finally{btn.disabled=false}
+}
+$('syncBtn').addEventListener('click',sync);
+sync();
+}
+</script>
+</body>
+</html>
